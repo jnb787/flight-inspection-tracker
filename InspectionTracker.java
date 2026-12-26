@@ -16,7 +16,7 @@ public class InspectionTracker {
             br.readLine();
 
             String line;
-            int i = 1;
+            int i = 2;
             while((line = br.readLine()) != null){
                 int errors = tracker.validateAircraftData(line);
                 if (errors != 0) {
@@ -40,7 +40,8 @@ public class InspectionTracker {
 
     public void createAircraft(String rawData) {
         // Code to read data from the CSV file
-        String[] info = rawData.split(",");
+        String cleanData = rawData.replaceAll("\\s+", "").toUpperCase();
+        String[] info = cleanData.split(",");
         String tailNumber = info[0];
         double hours = Double.parseDouble(info[1]);
         double inspection = Double.parseDouble(info[2]);
