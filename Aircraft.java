@@ -6,7 +6,7 @@ public class Aircraft {
     private double flightHours;
     private double inspectionTime;
     private LocalDate lastInspectionDate;
-    private LocalDate today = LocalDate.of(2027, 1, 7);
+    private LocalDate today = LocalDate.of(2027, 1, 4);
 
     public Aircraft(String tail, double flightHours, double inspectionTime, LocalDate lastInspectionDate) {
         // Constructor for the Aircraft class
@@ -32,14 +32,14 @@ public class Aircraft {
 
     public boolean isInspectionOverdue() {
         // Check if the aircraft is due for inspection
-        if (getInspectionHour() < flightHours || today.isAfter(getAnnualDay())) return true;
+        if (getInspectionHour() < flightHours || today.isAfter(getAnnualDay()) || today.isEqual(getAnnualDay())) return true;
         else return false;
     }
 
     public boolean isInspectionDueSoon() {
         // Check if the aircraft is due for inspection soon
         if (!isInspectionOverdue()) {
-            if (getInspectionHour() - 30 < flightHours || today.isAfter(getAnnualDay().minusDays(10))) return true;
+            if (getInspectionHour() - 10 < flightHours || today.isAfter(getAnnualDay().minusDays(30)) || today.isEqual(getAnnualDay().minusDays(30))) return true;
             else return false;
         }
         return false;

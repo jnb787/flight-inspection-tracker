@@ -9,19 +9,22 @@ public class InspectionTracker {
     ArrayList<Report> reportList = new ArrayList<>();
     public static void main(String[] args) {
         // Code for the InspectionTracker application
-        String filePath = "C://Users//jnb06//flight-inspection-tracker//fleet.csv";
+        String rootStr = System.getProperty("user.dir");
+        String fileStr = rootStr + "/fleet.csv";
         InspectionTracker tracker = new InspectionTracker();
-        try(BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+        try(BufferedReader br = new BufferedReader(new FileReader(fileStr))) {
             br.readLine();
 
             String line;
+            int i = 1;
             while((line = br.readLine()) != null){
                 int errors = tracker.validateAircraftData(line);
                 if (errors != 0) {
-                    tracker.reportList.add(new Report(tracker.aircraftList.size() + 1, errors, line));
+                    tracker.reportList.add(new Report(i, errors, line));
                 } else {
                     tracker.createAircraft(line);
                 }
+                i++;
             }
         } catch (IOException e) {
             e.printStackTrace();
