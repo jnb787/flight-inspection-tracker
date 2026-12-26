@@ -6,52 +6,80 @@ import java.util.ArrayList;
 
 public class InspectionTracker {
     ArrayList<Aircraft> aircraftList = new ArrayList<>();
+    ArrayList<Report> reportList = new ArrayList<>();
     public static void main(String[] args) {
         // Code for the InspectionTracker application
         String filePath = "C://Users//jnb06//flight-inspection-tracker//fleet.csv";
         InspectionTracker tracker = new InspectionTracker();
         try(BufferedReader br = new BufferedReader(new FileReader(filePath))) {
-            String header = br.readLine();
+            br.readLine();
 
             String line;
             while((line = br.readLine()) != null){
-                tracker.createAircraft(line);
+                int errors = tracker.validateAircraftData(line);
+                if (errors != 0) {
+                    tracker.reportList.add(new Report(tracker.aircraftList.size() + 1, errors, line));
+                } else {
+                    tracker.createAircraft(line);
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
         
+        for (int i = 0; i < tracker.reportList.size(); i++) {
+            System.out.println(tracker.reportList.get(i));
+        }
         for (int i = 0; i < tracker.aircraftList.size(); i++) {
-            System.out.print(tracker.printAircraftStatus(tracker.aircraftList.get(i)));
+            System.out.println(tracker.aircraftList.get(i));
         }
     }
 
     public void createAircraft(String rawData) {
         // Code to read data from the CSV file
         String[] info = rawData.split(",");
-
-        String upperTailNumber = info[0].toUpperCase();
-        String tailNumber = upperTailNumber.replace(" ", "");
-
+        String tailNumber = info[0];
         double hours = Double.parseDouble(info[1]);
-
         double inspection = Double.parseDouble(info[2]);
-
         LocalDate checkup = LocalDate.parse(info[3]);
 
         aircraftList.add(new Aircraft(tailNumber, hours, inspection, checkup));
     }
-   
-    public String printAircraftStatus(Aircraft plane) {
-        String due;
-        String dueSoon;
 
-        if (plane.isInspectionOverdue()) due = "Yes";
-        else due = "No";
-        
-        if (plane.isInspectionDueSoon()) dueSoon = "Yes";
-        else dueSoon = "No";
+    public int validateAircraftData(String rawData) {
+        // Code to validate the aircraft data
+        String[] info = rawData.split(",");
 
-        return "Tail #: " + plane.getTail() + " | Inspection Due: " + due + " | Inspection Due Soon: " + dueSoon + "\n";
+        if (info.length != 4) {
+            return 1; // Error #1: Incorrect number of fields
+        }
+
+        try {
+            Double.parseDouble(info[1]);
+        } catch (NumberFormatException e) {
+            return 2; // Error #2: Invalid flight hours
+        }
+
+        try {
+            Double.parseDouble(info[2]);
+        } catch (NumberFormatException e) {
+            return 3; // Error #3: Invalid inspection time
+        }
+
+        try {
+            LocalDate.parse(info[3]);
+        } catch (Exception e) {
+            return 4; // Error #4: Invalid last inspection date
+        }
+
+        try {
+            if (Double.parseDouble(info[2]) > Double.parseDouble(info[1])) {
+                return 5; // Error #5: Invalid inspection time (greater than flight hours)
+            }
+        } catch (NumberFormatException e) {
+            return 3; // Error #3: Invalid inspection time
+        }
+
+        return 0; // No errors
     }
 }

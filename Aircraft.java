@@ -32,16 +32,29 @@ public class Aircraft {
 
     public boolean isInspectionOverdue() {
         // Check if the aircraft is due for inspection
-        if (getInspectionHour() > flightHours || today.isAfter(getAnnualDay())) return true;
+        if (getInspectionHour() < flightHours || today.isAfter(getAnnualDay())) return true;
         else return false;
     }
 
     public boolean isInspectionDueSoon() {
         // Check if the aircraft is due for inspection soon
         if (!isInspectionOverdue()) {
-            if (getInspectionHour() - 30 > flightHours || today.isAfter(getAnnualDay().minusDays(10))) return true;
+            if (getInspectionHour() - 30 < flightHours || today.isAfter(getAnnualDay().minusDays(10))) return true;
             else return false;
         }
         return false;
+    }
+
+    public String toString() {
+        String due;
+        String dueSoon;
+
+        if (isInspectionOverdue()) due = "Yes";
+        else due = "No";
+        
+        if (isInspectionDueSoon()) dueSoon = "Yes";
+        else dueSoon = "No";
+
+        return "Tail #: " + getTail() + " | Inspection Due: " + due + " | Inspection Due Soon: " + dueSoon + "\n";
     }
 }
